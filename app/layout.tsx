@@ -9,7 +9,7 @@ const geist = Geist({ subsets: ['latin'], variable: '--font-geist' })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 
 export const metadata: Metadata = {
-  title: { default: 'État du stock · StockLab', template: '%s · StockLab' },
+  title: { default: 'StockLab', template: '%s · StockLab' },
   description:
     'StockLab — suivi du stock des réactifs et kits des salles d’analyses biologiques : lots, péremptions et mouvements.',
   generator: 'v0.app',

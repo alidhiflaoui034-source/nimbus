@@ -19,7 +19,7 @@ const NAV = [
   { label: 'Tableau de bord', icon: LayoutDashboard, href: null },
   { label: 'Catalogue', icon: BookOpen, href: null },
   { label: 'État du stock', icon: Warehouse, href: '/' },
-  { label: 'Réceptions', icon: ArrowDownToLine, href: null },
+  { label: 'Réceptions', icon: ArrowDownToLine, href: '/receptions' },
   { label: 'Sorties', icon: ArrowUpFromLine, href: null },
   { label: 'Inventaires', icon: ClipboardList, href: '/inventaires' },
 ]
