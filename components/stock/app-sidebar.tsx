@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useEffect, useState } from 'react'
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
@@ -19,14 +20,27 @@ const NAV = [
   { label: 'Tableau de bord', icon: LayoutDashboard, href: null },
   { label: 'Catalogue', icon: BookOpen, href: null },
   { label: 'État du stock', icon: Warehouse, href: '/' },
-  { label: 'Réceptions', icon: ArrowDownToLine, href: null },
-  { label: 'Sorties', icon: ArrowUpFromLine, href: null },
+  { label: 'Réceptions', icon: ArrowDownToLine, href: '/receptions' },
+  { label: 'Sorties', icon: ArrowUpFromLine, href: '/sorties' },
   { label: 'Inventaires', icon: ClipboardList, href: '/inventaires' },
 ]
 
 export function AppSidebar() {
   const pathname = usePathname()
   const { activeSession } = useStock()
+  const [receptionActive, setReceptionActive] = useState(false)
+  const [exitActive, setExitActive] = useState(false)
+
+  useEffect(() => {
+    const updateReception = (event: Event) => setReceptionActive(Boolean((event as CustomEvent<boolean>).detail))
+    const updateExit = (event: Event) => setExitActive(Boolean((event as CustomEvent<boolean>).detail))
+    window.addEventListener('reception-session', updateReception)
+    window.addEventListener('exit-session', updateExit)
+    return () => {
+      window.removeEventListener('reception-session', updateReception)
+      window.removeEventListener('exit-session', updateExit)
+    }
+  }, [])
 
   return (
     <aside className="sticky top-0 flex h-screen w-[72px] shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:w-60">
@@ -42,6 +56,8 @@ export function AppSidebar() {
           {NAV.map(({ label, icon: Icon, href }) => {
             const active = href !== null && pathname === href
             const showLive = href === '/inventaires' && activeSession !== null
+            const showReceptionLive = href === '/receptions' && receptionActive
+            const showExitLive = href === '/sorties' && exitActive
             const className = cn(
               'relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
               'justify-center lg:justify-start',
@@ -54,12 +70,12 @@ export function AppSidebar() {
               <>
                 <Icon className="size-[18px] shrink-0" aria-hidden />
                 <span className="hidden lg:inline">{label}</span>
-                {showLive && (
+                {(showLive || showReceptionLive || showExitLive) && (
                   <>
                     <span className="absolute right-2 top-2 size-2 rounded-full bg-amber-400 lg:static lg:ml-auto lg:size-auto lg:rounded-full lg:bg-amber-400/15 lg:px-2 lg:py-0.5 lg:text-[11px] lg:font-semibold lg:text-amber-300">
                       <span className="hidden lg:inline">En cours</span>
                     </span>
-                    <span className="sr-only"> — comptage en cours</span>
+                    <span className="sr-only"> — {showReceptionLive ? 'bon de livraison' : showExitLive ? 'sortie groupée' : 'comptage'} en cours</span>
                   </>
                 )}
               </>
